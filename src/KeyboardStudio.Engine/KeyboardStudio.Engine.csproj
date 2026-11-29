@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>KeyboardStudio.Engine</RootNamespace>
+    <AssemblyName>KeyboardStudio.Engine</AssemblyName>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\KeyboardStudio.ico</ApplicationIcon>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\KeyboardStudio.Platform\KeyboardStudio.Platform.csproj" />
+    <EmbeddedResource Include="..\..\assets\KeyboardStudio.ico" Link="KeyboardStudio.ico" LogicalName="KeyboardStudio.ico" />
+  </ItemGroup>
+</Project>
