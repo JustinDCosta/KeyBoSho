@@ -1,0 +1,439 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:KeyboardStudio.App.ViewModels"
+                    xmlns:views="clr-namespace:KeyboardStudio.App.Views"
+                    xmlns:controls="clr-namespace:KeyboardStudio.App.Controls"
+                    xmlns:services="clr-namespace:KeyboardStudio.App.Services"
+                    xmlns:model="clr-namespace:KeyboardStudio.Core.Model;assembly=KeyboardStudio.Core">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="ListPages.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="FieldLabel" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Margin" Value="0,16,0,6" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    </Style>
+
+    <DataTemplate DataType="{x:Type vm:KeyboardPageViewModel}">
+        <views:KeyboardPage />
+    </DataTemplate>
+
+    <!-- Settings page -->
+    <DataTemplate DataType="{x:Type vm:SettingsPageViewModel}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,0,-16,0" Padding="0,0,16,0">
+            <StackPanel Margin="0,0,0,32" MaxWidth="1000" HorizontalAlignment="Stretch">
+                <TextBlock Text="Engine" Style="{StaticResource SectionHeaderText}" Margin="1,0,0,8" />
+                <Border Style="{StaticResource Card}" Margin="0,0,0,4">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE7E8;" Style="{StaticResource IconText}" Margin="0,0,16,0" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="{Binding EngineTitle}" Style="{StaticResource BodyText}" />
+                            <TextBlock Text="{Binding EngineDetail}" Style="{StaticResource SecondaryText}" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding EngineError}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                                       Visibility="{Binding EngineError, Converter={StaticResource BoolToVisibility}}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Start" Command="{Binding StartEngineCommand}" Margin="0,0,8,0"
+                                    Visibility="{Binding IsEngineRunning, Converter={StaticResource InverseBoolToVisibility}}" />
+                            <Button Content="Restart" Command="{Binding RestartEngineCommand}" Margin="0,0,8,0"
+                                    Visibility="{Binding IsEngineRunning, Converter={StaticResource BoolToVisibility}}" />
+                            <Button Content="Stop" Command="{Binding StopEngineCommand}"
+                                    Visibility="{Binding IsEngineRunning, Converter={StaticResource BoolToVisibility}}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,4">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE765;" Style="{StaticResource IconText}" Margin="0,0,16,0" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="Remapping" Style="{StaticResource BodyText}" />
+                            <TextBlock Text="When off, every key behaves normally. Profiles and settings are kept." Style="{StaticResource SecondaryText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="2" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RemappingEnabled}" AutomationProperties.Name="Remapping" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xEA18;" Style="{StaticResource IconText}" Margin="0,0,16,0" VerticalAlignment="Top" Padding="0,2,0,0" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Emergency stop" Style="{StaticResource BodyText}" />
+                            <TextBlock Style="{StaticResource SecondaryText}" Margin="0,2,0,8"
+                                       Text="If a mapping makes your keyboard hard to use, press these three keys together. Remapping pauses immediately and stays paused until you turn it back on. This works no matter how keys are remapped." />
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource Keycap}" Margin="0,0,6,0"><TextBlock Text="Left Shift" Style="{StaticResource KeycapText}" /></Border>
+                                <Border Style="{StaticResource Keycap}" Margin="0,0,6,0"><TextBlock Text="Right Shift" Style="{StaticResource KeycapText}" /></Border>
+                                <Border Style="{StaticResource Keycap}"><TextBlock Text="Esc" Style="{StaticResource KeycapText}" /></Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="Startup" Style="{StaticResource SectionHeaderText}" />
+                <Border Style="{StaticResource Card}" Margin="0,0,0,4">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE7B5;" Style="{StaticResource IconText}" Margin="0,0,16,0" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="Start with Windows" Style="{StaticResource BodyText}" />
+                            <TextBlock Text="Start the background engine when you sign in, so mappings work without opening this app." Style="{StaticResource SecondaryText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="2" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows}" AutomationProperties.Name="Start with Windows" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xEA18;" Style="{StaticResource IconText}" Margin="0,0,16,0" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="Run as administrator" Style="{StaticResource BodyText}" />
+                            <TextBlock Style="{StaticResource SecondaryText}" Margin="0,2,0,0"
+                                       Text="Needed to remap keys while an app running as administrator has focus. Apps you open with shortcuts still start with normal rights." />
+                        </StackPanel>
+                        <CheckBox Grid.Column="2" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RunElevated}" AutomationProperties.Name="Run as administrator" />
+                    </Grid>
+                </Border>
+                <TextBlock Text="{Binding StartupMessage}" Style="{StaticResource SecondaryText}" Margin="2,8,0,0"
+                           Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                           Visibility="{Binding StartupMessage, Converter={StaticResource BoolToVisibility}}" />
+
+                <TextBlock Text="Appearance" Style="{StaticResource SectionHeaderText}" />
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE790;" Style="{StaticResource IconText}" Margin="0,0,16,0" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="Theme" Style="{StaticResource BodyText}" />
+                            <TextBlock Text="Follow Windows, or always use light or dark." Style="{StaticResource SecondaryText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="2" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" MinWidth="160" AutomationProperties.Name="Theme" />
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="Backup and reset" Style="{StaticResource SectionHeaderText}" />
+                <Border Style="{StaticResource Card}" Margin="0,0,0,4">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE838;" Style="{StaticResource IconText}" Margin="0,0,16,0" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="Settings file" Style="{StaticResource BodyText}" />
+                            <TextBlock Text="{Binding SettingsFolder}" Style="{StaticResource SecondaryText}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <Button Content="Open folder" Command="{Binding OpenSettingsFolderCommand}" Margin="0,0,8,0" />
+                            <Button Content="Logs" Command="{Binding OpenLogFolderCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,4">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE777;" Style="{StaticResource IconText}" Margin="0,0,16,0" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="Backups" Style="{StaticResource BodyText}" />
+                            <TextBlock Text="Save a copy of all profiles, or bring back an earlier copy. A backup is made automatically before every reset or restore." Style="{StaticResource SecondaryText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <Button Content="Back up now" Command="{Binding CreateBackupCommand}" Margin="0,0,8,0" />
+                            <Button Content="Restore&#x2026;" Command="{Binding RestoreBackupCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE7A7;" Style="{StaticResource IconText}" Margin="0,0,16,0" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="Reset all settings" Style="{StaticResource BodyText}" />
+                            <TextBlock Text="Remove every profile, remap and shortcut so all keys behave normally." Style="{StaticResource SecondaryText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="Reset&#x2026;" Command="{Binding ResetAllCommand}" />
+                    </Grid>
+                </Border>
+                <TextBlock Text="{Binding BackupMessage}" Style="{StaticResource SecondaryText}" Margin="2,8,0,0"
+                           Visibility="{Binding BackupMessage, Converter={StaticResource BoolToVisibility}}" />
+
+                <TextBlock Text="About" Style="{StaticResource SectionHeaderText}" />
+                <Border Style="{StaticResource Card}" Padding="16,14">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource BodyText}">
+                            <Run Text="Keyboard Studio" FontWeight="SemiBold" /> <Run Text="{Binding Version, Mode=OneWay, StringFormat='version {0}'}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource SecondaryText}" Margin="0,8,0,0" LineHeight="18"
+                                   Text="Remapping is done by a small background engine that watches the keyboard with a Windows low-level keyboard hook and sends replacement keys with SendInput. It needs no driver and no restart, and if the engine stops, every key immediately behaves normally again." />
+                        <TextBlock Style="{StaticResource SecondaryText}" Margin="0,8,0,0" LineHeight="18"
+                                   Text="Windows limits what any such app can do: keys are not remapped on the sign-in screen, the lock screen or in permission (UAC) prompts; Ctrl + Alt + Delete and Win + L cannot be changed; and apps running as administrator are only covered when the engine runs as administrator too." />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DataTemplate>
+
+    <!-- Dialog bodies -->
+    <DataTemplate DataType="{x:Type services:PromptDialogViewModel}">
+        <StackPanel>
+            <TextBlock Text="{Binding Label}" Style="{StaticResource FieldLabel}" Margin="0,0,0,6" />
+            <TextBox x:Name="Input" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Label}" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:RemapEditorViewModel}">
+        <StackPanel>
+            <TextBlock Text="Key to remap" Style="{StaticResource FieldLabel}" Margin="0,0,0,6" />
+            <controls:KeyInput Mode="Key" Value="{Binding From}" />
+
+            <TextBlock Text="When pressed" Style="{StaticResource FieldLabel}" />
+            <StackPanel>
+                <RadioButton Content="Send another key" Margin="0,0,0,6" GroupName="RemapMode"
+                             IsChecked="{Binding Mode, Converter={StaticResource EqualityToBool}, ConverterParameter=Key}" />
+                <RadioButton Content="Send a key combination" Margin="0,0,0,6" GroupName="RemapMode"
+                             IsChecked="{Binding Mode, Converter={StaticResource EqualityToBool}, ConverterParameter=Combination}" />
+                <RadioButton Content="Do nothing (disable the key)" GroupName="RemapMode"
+                             IsChecked="{Binding Mode, Converter={StaticResource EqualityToBool}, ConverterParameter=Disabled}" />
+            </StackPanel>
+
+            <StackPanel Visibility="{Binding IsKeyMode, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="Key to send" Style="{StaticResource FieldLabel}" />
+                <controls:KeyInput Mode="Key" Value="{Binding TargetKey}" />
+            </StackPanel>
+            <StackPanel Visibility="{Binding IsChordMode, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="Combination to send" Style="{StaticResource FieldLabel}" />
+                <controls:KeyInput Mode="Chord" Value="{Binding TargetChord}" />
+            </StackPanel>
+
+            <Border Style="{StaticResource ErrorBar}" Margin="0,18,0,0" Visibility="{Binding Error, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding Error}" Style="{StaticResource SecondaryText}" FontSize="13" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+            </Border>
+            <Border Style="{StaticResource WarningBar}" Margin="0,18,0,0" Visibility="{Binding HasWarnings, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Warnings}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Style="{StaticResource SecondaryText}" FontSize="13" Margin="0,0,0,6"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <CheckBox Content="I understand, apply it anyway" IsChecked="{Binding Acknowledged}" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ShortcutEditorViewModel}">
+        <StackPanel>
+            <TextBlock Text="Shortcut" Style="{StaticResource FieldLabel}" Margin="0,0,0,6" />
+            <controls:KeyInput Mode="Chord" Value="{Binding Trigger}" />
+
+            <TextBlock Text="Action" Style="{StaticResource FieldLabel}" />
+            <ComboBox ItemsSource="{Binding Actions}" SelectedItem="{Binding Action}" DisplayMemberPath="Name" AutomationProperties.Name="Action" />
+
+            <!-- Send keys -->
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Kind}" Value="SendKeys"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="Keys to send" Style="{StaticResource FieldLabel}" />
+                <controls:KeyInput Mode="Chord" Value="{Binding Keys}" />
+            </StackPanel>
+
+            <!-- Type text -->
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Kind}" Value="TypeText"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="Text to type" Style="{StaticResource FieldLabel}" />
+                <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" AcceptsTab="True" MinHeight="96" MaxHeight="220"
+                         TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Text to type" />
+                <TextBlock Text="Typed as Unicode characters, so it works with any keyboard layout. Line breaks are sent as Enter." Style="{StaticResource CaptionText}" Margin="0,6,0,0" />
+            </StackPanel>
+
+            <!-- Macro -->
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Kind}" Value="Macro"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="Steps" Style="{StaticResource FieldLabel}" />
+                <ItemsControl ItemsSource="{Binding Steps}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:MacroStepViewModel}">
+                            <Border Style="{StaticResource Card}" MinHeight="0" Padding="12,10" Margin="0,0,0,4"
+                                    Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="0,10,12,0" Width="96">
+                                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource IconText}" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="{Binding KindName}" FontSize="13" Margin="8,0,0,0" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                    </StackPanel>
+                                    <Grid Grid.Column="1">
+                                        <controls:KeyInput Mode="Chord" Value="{Binding Keys}" Visibility="{Binding UsesKeys, Converter={StaticResource BoolToVisibility}}" />
+                                        <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" AutomationProperties.Name="Text"
+                                                 Visibility="{Binding UsesText, Converter={StaticResource BoolToVisibility}}" />
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding UsesDelay, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBox Text="{Binding DelayMs, UpdateSourceTrigger=PropertyChanged}" Width="96" AutomationProperties.Name="Delay in milliseconds" />
+                                            <TextBlock Text="milliseconds" Style="{StaticResource SecondaryText}" FontSize="13" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="8,4,0,0">
+                                        <Button Style="{StaticResource SubtleButton}" ToolTip="Move up" AutomationProperties.Name="Move step up"
+                                                Command="{Binding DataContext.MoveUpCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xE74A;" Style="{StaticResource IconText}" FontSize="12" />
+                                        </Button>
+                                        <Button Style="{StaticResource SubtleButton}" ToolTip="Move down" AutomationProperties.Name="Move step down"
+                                                Command="{Binding DataContext.MoveDownCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xE74B;" Style="{StaticResource IconText}" FontSize="12" />
+                                        </Button>
+                                        <Button Style="{StaticResource SubtleButton}" ToolTip="Remove step" AutomationProperties.Name="Remove step"
+                                                Command="{Binding DataContext.RemoveStepCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xE74D;" Style="{StaticResource IconText}" FontSize="12" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <WrapPanel Margin="0,6,0,0">
+                    <TextBlock Text="Add:" Style="{StaticResource SecondaryText}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,6" />
+                    <Button Content="Press" Margin="0,0,6,6" Command="{Binding AddStepCommand}" CommandParameter="{x:Static model:MacroStepKind.Press}" />
+                    <Button Content="Hold down" Margin="0,0,6,6" Command="{Binding AddStepCommand}" CommandParameter="{x:Static model:MacroStepKind.Hold}" />
+                    <Button Content="Release" Margin="0,0,6,6" Command="{Binding AddStepCommand}" CommandParameter="{x:Static model:MacroStepKind.Release}" />
+                    <Button Content="Type text" Margin="0,0,6,6" Command="{Binding AddStepCommand}" CommandParameter="{x:Static model:MacroStepKind.Text}" />
+                    <Button Content="Wait" Margin="0,0,6,6" Command="{Binding AddStepCommand}" CommandParameter="{x:Static model:MacroStepKind.Delay}" />
+                </WrapPanel>
+            </StackPanel>
+
+            <!-- Launch -->
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Kind}" Value="Launch"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="App, file, folder or URL" Style="{StaticResource FieldLabel}" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="App, file, folder or URL" />
+                    <Button Grid.Column="1" Content="Browse&#x2026;" Margin="8,0,0,0" Command="{Binding BrowseCommand}" />
+                </Grid>
+                <TextBlock Text="Arguments (optional)" Style="{StaticResource FieldLabel}" />
+                <TextBox Text="{Binding Arguments, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Arguments" />
+            </StackPanel>
+
+            <!-- Switch profile -->
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Kind}" Value="SwitchProfile"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="Profile to activate" Style="{StaticResource FieldLabel}" />
+                <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding ProfileChoice}" DisplayMemberPath="Name" AutomationProperties.Name="Profile to activate" />
+            </StackPanel>
+
+            <TextBlock Text="Name (optional)" Style="{StaticResource FieldLabel}" />
+            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Name" />
+
+            <Border Style="{StaticResource ErrorBar}" Margin="0,18,0,0" Visibility="{Binding Error, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding Error}" Style="{StaticResource SecondaryText}" FontSize="13" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+            </Border>
+            <Border Style="{StaticResource WarningBar}" Margin="0,18,0,0" Visibility="{Binding Warning, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding Warning}" Style="{StaticResource SecondaryText}" FontSize="13" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:AppPickerViewModel}">
+        <StackPanel>
+            <TextBlock Text="Running apps" Style="{StaticResource FieldLabel}" Margin="0,0,0,6" />
+            <ListBox ItemsSource="{Binding Apps}" SelectedItem="{Binding Selected}" Height="240" AutomationProperties.Name="Running apps">
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:RunningApp}">
+                        <StackPanel Margin="2,4">
+                            <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource CaptionText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Text="Executable name" Style="{StaticResource FieldLabel}" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox Text="{Binding AppName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Executable name" />
+                <Button Grid.Column="1" Content="Browse&#x2026;" Margin="8,0,0,0" Command="{Binding BrowseCommand}" />
+            </Grid>
+            <TextBlock Text="For example code.exe. Matching ignores the folder the app is installed in." Style="{StaticResource CaptionText}" Margin="0,6,0,0" />
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>KeyboardStudio</AssemblyName>
+    <RootNamespace>KeyboardStudio.App</RootNamespace>
+    <ApplicationIcon>..\..\assets\KeyboardStudio.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\KeyboardStudio.Platform\KeyboardStudio.Platform.csproj" />
+    <ProjectReference Include="..\KeyboardStudio.Engine\KeyboardStudio.Engine.csproj" />
+    <Resource Include="..\..\assets\KeyboardStudio.ico" Link="Assets\KeyboardStudio.ico" />
+  </ItemGroup>
+</Project>

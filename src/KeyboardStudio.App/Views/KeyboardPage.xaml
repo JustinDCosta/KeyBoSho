@@ -1,0 +1,230 @@
+<UserControl x:Class="KeyboardStudio.App.Views.KeyboardPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:KeyboardStudio.App.ViewModels">
+    <UserControl.Resources>
+        <!-- One key on the visual keyboard -->
+        <DataTemplate x:Key="KeyTemplate" DataType="{x:Type vm:KeyItem}">
+            <Button Width="{Binding Width}" Height="{Binding Height}" Focusable="True"
+                    Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CommandParameter="{Binding}" ToolTip="{Binding ToolTip}"
+                    AutomationProperties.Name="{Binding AutomationName}">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="Cap" CornerRadius="6" BorderThickness="1,1,1,2"
+                                    Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                            <Border x:Name="Tint" CornerRadius="6" Background="{DynamicResource AccentFillColorDefaultBrush}" Opacity="0" />
+                            <Rectangle x:Name="Dashed" RadiusX="6" RadiusY="6" StrokeThickness="1.2" StrokeDashArray="3 2.5"
+                                       Stroke="{DynamicResource ControlStrongStrokeColorDefaultBrush}" Visibility="Collapsed" />
+                            <Border x:Name="Ring" CornerRadius="7" Margin="-3" BorderThickness="2" BorderBrush="Transparent" />
+                            <Grid Margin="6,4">
+                                <TextBlock x:Name="Legend" Text="{Binding Label}" FontSize="{Binding LabelSize}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <TextBlock x:Name="Mapping" Text="{Binding Mapping}" FontSize="10" FontWeight="SemiBold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Visibility="Collapsed" />
+                            </Grid>
+                            <Ellipse x:Name="Dot" Width="6" Height="6" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,6,0"
+                                     Fill="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Collapsed" />
+                            <TextBlock x:Name="Warn" Text="&#xE7BA;" FontFamily="{StaticResource IconFont}" FontSize="10"
+                                       HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,5,0,0"
+                                       Foreground="{DynamicResource SystemFillColorCautionBrush}" Visibility="Collapsed" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding State}" Value="Remapped">
+                                <Setter TargetName="Cap" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                <Setter TargetName="Tint" Property="Opacity" Value="0.10" />
+                                <Setter TargetName="Mapping" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Legend" Property="VerticalAlignment" Value="Top" />
+                                <Setter TargetName="Legend" Property="Margin" Value="0,2,0,0" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding State}" Value="Disabled">
+                                <Setter TargetName="Cap" Property="Background" Value="Transparent" />
+                                <Setter TargetName="Cap" Property="BorderBrush" Value="Transparent" />
+                                <Setter TargetName="Dashed" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Legend" Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
+                                <Setter TargetName="Legend" Property="VerticalAlignment" Value="Top" />
+                                <Setter TargetName="Legend" Property="Margin" Value="0,2,0,0" />
+                                <Setter TargetName="Mapping" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Mapping" Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding HasShortcut}" Value="True">
+                                <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding HasWarning}" Value="True">
+                                <Setter TargetName="Warn" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Cap" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsPressed}" Value="True">
+                                <Setter TargetName="Tint" Property="Opacity" Value="0.35" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                            </DataTrigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource FocusStrokeColorOuterBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,0,-16,0" Padding="0,0,16,0">
+    <Grid x:Name="LayoutRoot" Margin="0,0,0,24">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition x:Name="DetailsColumn" Width="316" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition x:Name="DetailsRow" Height="0" />
+        </Grid.RowDefinitions>
+
+        <!-- Keyboard -->
+        <Border Style="{StaticResource Card}" Padding="20" VerticalAlignment="Top">
+            <StackPanel>
+                <Viewbox Stretch="Uniform" StretchDirection="Both" MaxHeight="420">
+                    <ItemsControl ItemsSource="{Binding Keys}" ItemTemplate="{StaticResource KeyTemplate}" Focusable="False"
+                                  KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained"
+                                  AutomationProperties.Name="Keyboard keys">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                                <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                    </ItemsControl>
+                </Viewbox>
+
+                <!-- Legend -->
+                <WrapPanel Margin="2,18,0,0">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,24,4">
+                        <Border Width="14" Height="14" CornerRadius="3" BorderThickness="1" BorderBrush="{DynamicResource AccentFillColorDefaultBrush}">
+                            <Border CornerRadius="2" Background="{DynamicResource AccentFillColorDefaultBrush}" Opacity="0.14" />
+                        </Border>
+                        <TextBlock Margin="8,0,0,0" Style="{StaticResource SecondaryText}" VerticalAlignment="Center">
+                            <Run Text="Remapped" /><Run Text="{Binding RemapCount, Mode=OneWay, StringFormat=' ({0})'}" />
+                        </TextBlock>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,24,4">
+                        <Rectangle Width="14" Height="14" RadiusX="3" RadiusY="3" StrokeThickness="1" StrokeDashArray="2 2"
+                                   Stroke="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
+                        <TextBlock Margin="8,0,0,0" Style="{StaticResource SecondaryText}" VerticalAlignment="Center">
+                            <Run Text="Disabled" /><Run Text="{Binding DisabledCount, Mode=OneWay, StringFormat=' ({0})'}" />
+                        </TextBlock>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,24,4">
+                        <Ellipse Width="6" Height="6" Margin="4,0" Fill="{DynamicResource AccentFillColorDefaultBrush}" />
+                        <TextBlock Margin="8,0,0,0" Style="{StaticResource SecondaryText}" VerticalAlignment="Center">
+                            <Run Text="Starts a shortcut" /><Run Text="{Binding ShortcutKeyCount, Mode=OneWay, StringFormat=' ({0})'}" />
+                        </TextBlock>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="0,0,0,4"
+                               Text="Pressed keys light up so you can find them." />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Details -->
+        <Border x:Name="DetailsCard" Grid.Column="1" Style="{StaticResource Card}" Margin="16,0,0,0" Padding="20" VerticalAlignment="Top">
+            <Grid>
+                <!-- Empty state -->
+                <StackPanel Visibility="{Binding HasSelection, Converter={StaticResource InverseBoolToVisibility}}" Margin="0,8">
+                    <TextBlock Text="&#xE765;" Style="{StaticResource IconText}" FontSize="28" HorizontalAlignment="Left"
+                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                    <TextBlock Text="No key selected" Style="{StaticResource BodyStrongText}" Margin="0,14,0,4" />
+                    <TextBlock Style="{StaticResource SecondaryText}" FontSize="13" LineHeight="19"
+                               Text="Select a key on the keyboard, or press it, to see what it does. You can remap it, disable it, or start a shortcut with it." />
+                </StackPanel>
+
+                <!-- Selected key -->
+                <Grid x:Name="SelectedGrid" Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="SelectedLeft" Width="*" />
+                        <ColumnDefinition x:Name="SelectedRight" Width="0" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel x:Name="ActionsSection">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource Keycap}" Height="44" MinWidth="44" Padding="12,4">
+                            <TextBlock Text="{Binding SelectedLegend}" Style="{StaticResource KeycapText}" FontSize="15" />
+                        </Border>
+                        <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding SelectedName}" Style="{StaticResource BodyStrongText}" FontSize="15" />
+                            <TextBlock Text="{Binding SelectedCategory}" Style="{StaticResource CaptionText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding SelectedStatus}" Style="{StaticResource BodyText}" FontSize="13" Margin="0,18,0,0" />
+                    <Border Style="{StaticResource WarningBar}" Margin="0,12,0,0" Padding="10,8"
+                            Visibility="{Binding SelectedWarning, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding SelectedWarning}" Style="{StaticResource SecondaryText}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    </Border>
+
+                    <Button Content="{Binding RemapText}" Command="{Binding RemapCommand}" Style="{StaticResource PrimaryButton}"
+                            HorizontalAlignment="Stretch" Margin="0,18,0,0" />
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button Content="{Binding DisableText}" Command="{Binding DisableCommand}" HorizontalAlignment="Stretch" />
+                        <Button Grid.Column="2" Content="Reset" Command="{Binding ResetCommand}" HorizontalAlignment="Stretch"
+                                ToolTip="Restore the key's normal behavior" />
+                    </Grid>
+
+                    </StackPanel>
+                    <StackPanel x:Name="ShortcutsSection" Grid.Row="1">
+                    <Rectangle x:Name="ShortcutsDivider" Height="1" Fill="{DynamicResource DividerStrokeColorDefaultBrush}" Margin="0,20,0,16" />
+                    <TextBlock Text="Shortcuts with this key" Style="{StaticResource BodyStrongText}" FontSize="13" />
+                    <TextBlock Text="None yet." Style="{StaticResource SecondaryText}" Margin="0,6,0,0"
+                               Visibility="{Binding HasSelectedShortcuts, Converter={StaticResource InverseBoolToVisibility}}" />
+                    <ItemsControl ItemsSource="{Binding SelectedShortcuts}" Margin="0,6,-6,0" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:KeyShortcutRow}">
+                                <Button Style="{StaticResource SubtleButton}" HorizontalContentAlignment="Stretch" Padding="6,6"
+                                        Command="{Binding DataContext.EditShortcutCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" ToolTip="Edit shortcut">
+                                    <StackPanel>
+                                        <ItemsControl ItemsSource="{Binding Trigger}" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Style="{StaticResource Keycap}" Height="22" MinWidth="22" Padding="6,1" Margin="0,0,4,0">
+                                                        <TextBlock Text="{Binding}" Style="{StaticResource KeycapText}" FontSize="11" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="{Binding ActionText}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="Add shortcut with this key" Command="{Binding AddShortcutCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+    </ScrollViewer>
+</UserControl>
